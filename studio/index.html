@@ -32,27 +32,27 @@
   </header>
 
   <section class="pane pane-notes" id="paneNotes" aria-label="voice notes">
-    <div class="pane-head"><h2 class="pane-title">notes</h2><span class="pane-hint">drag a bullet into the draft</span></div>
+    <div class="pane-head"><h2 class="pane-title">notes</h2></div>
     <div class="recorder">
       <button class="rec-orb" id="recBtn" aria-label="record a voice note"></button>
       <div class="rec-live" id="recLive" aria-live="polite"></div>
     </div>
-    <button class="text-btn" id="textNoteBtn">or type a note</button>
+    <button class="text-btn" id="textNoteBtn">text note</button>
     <ul class="note-list" id="noteList"></ul>
   </section>
 
   <section class="pane pane-draft" id="paneDraft" aria-label="draft">
-    <input class="draft-title" id="dTitle" placeholder="untitled" aria-label="title">
+    <input class="draft-title" id="dTitle" aria-label="title">
     <div class="draft-meta">
       <select id="dKind" aria-label="kind"><option value="post">post</option><option value="script">script</option><option value="note">working note</option></select>
-      <input id="dTags" placeholder="tags, comma separated" aria-label="tags">
+      <input id="dTags" aria-label="tags">
     </div>
-    <input class="draft-summary" id="dSummary" placeholder="one-line summary" aria-label="summary">
+    <input class="draft-summary" id="dSummary" aria-label="summary">
     <div class="seg" role="tablist" aria-label="view">
       <button role="tab" id="tabWrite" aria-selected="true">write</button>
       <button role="tab" id="tabRead" aria-selected="false">read</button>
     </div>
-    <textarea class="draft-body keep-case" id="dBody" spellcheck="true" placeholder="start here. markdown, $math$, footnotes[^1]." aria-label="body"></textarea>
+    <textarea class="draft-body keep-case" id="dBody" spellcheck="true" aria-label="body"></textarea>
     <div class="paper draft-preview" id="dPreview" hidden><div class="prose" id="dPreviewInner"></div></div>
     <div class="draft-bar">
       <button class="pill" id="commentBtn">comment on selection</button>
@@ -65,14 +65,14 @@
   </section>
 
   <section class="pane pane-comments" id="paneComments" aria-label="comments">
-    <div class="pane-head"><h2 class="pane-title">margins</h2><span class="pane-hint">comments on the draft</span></div>
+    <div class="pane-head"><h2 class="pane-title">comments</h2></div>
     <ul class="comment-list" id="commentList"></ul>
   </section>
 
   <nav class="st-nav" aria-label="studio">
     <button data-pane="paneNotes">notes</button>
     <button data-pane="paneDraft" aria-current="page">draft</button>
-    <button data-pane="paneComments">margins</button>
+    <button data-pane="paneComments">comments</button>
   </nav>
 </div>
 <div class="sheet-overlay" id="sheetOverlay" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sheet-handle-area" id="sheetHandle"><div class="sheet-handle"></div></div><div class="sheet-header"><h2 class="sheet-title" id="sheetTitle"></h2><button class="icon-btn subtle" id="sheetClose" aria-label="close"></button></div><div class="sheet-body" id="sheetBody"></div></div></div>

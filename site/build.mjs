@@ -24,9 +24,9 @@ function page({ title, desc, rel, body, theme = "gallery", head = "", art = fals
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(desc)}">
-<meta property="og:title" content="${esc(title)}">
+${desc ? `<meta name="description" content="${esc(desc)}">
 <meta property="og:description" content="${esc(desc)}">
+` : ""}<meta property="og:title" content="${esc(title)}">
 <meta name="theme-color" content="${paper ? "#e4ddce" : "#15120f"}">
 ${paper ? `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,7 +43,7 @@ ${body}
 `;
 }
 
-const foot = (rel) => `<footer class="site-foot"><span>${esc(site.footer || "")}</span><a href="${rel}feed.xml">feed</a></footer>`;
+const foot = (rel) => `<footer class="site-foot"><a href="${rel}feed.xml">feed</a></footer>`;
 const back = (href, label) => `<a class="back-btn" href="${href}">${icons.back}${esc(label)}</a>`;
 
 const metaLine = (p, rel, linkTags) =>
@@ -56,7 +56,7 @@ const cardList = (posts, rel) =>
     ? `<ul class="cards">${posts
         .map((p) => `<li><a class="card" href="${rel}posts/${p.slug}/"><div class="card-title">${esc(p.title)}</div>${p.summary ? `<div class="card-summary">${esc(p.summary)}</div>` : ""}${metaLine(p, rel, false)}</a></li>`)
         .join("")}</ul>`
-    : `<div class="empty"><h2>a blank page</h2><p>nothing written yet. start something.</p></div>`;
+    : "";
 
 async function emit(path, html) {
   await mkdir(dirname(join(out, path)), { recursive: true });
@@ -100,7 +100,7 @@ await emit(
   "index.html",
   page({
     title: site.name,
-    desc: site.about,
+    desc: "",
     rel: "",
     art: true,
     body: `<main id="main" class="home">
@@ -109,8 +109,7 @@ await emit(
 <div class="home-content">
 <header>
 <h1 class="home-title">${esc(site.name)}</h1>
-<p class="home-line">${esc(site.tagline)}</p>
-${latest ? `<a class="home-latest" href="posts/${latest.slug}/"><span>latest</span>${esc(latest.title)}</a>` : ""}
+${latest ? `<a class="home-latest" href="posts/${latest.slug}/">${esc(latest.title)}</a>` : ""}
 </header>
 <nav class="orb-grid" aria-label="site">
 <div class="orb-col">
@@ -131,11 +130,11 @@ await emit(
   "writing/index.html",
   page({
     title: `writing · ${site.name}`,
-    desc: site.about,
+    desc: "",
     rel: "../",
     theme: "paper",
     body: `<div class="shell"><div class="topbar">${back("../", "home")}</div>
-<main id="main"><h1 class="hand-title">writing</h1><p class="page-sub">${esc(site.about)}</p>${cardList(posts, "../")}</main>${foot("../")}</div>`,
+<main id="main"><h1 class="hand-title">writing</h1>${cardList(posts, "../")}</main>${foot("../")}</div>`,
   })
 );
 
@@ -151,7 +150,7 @@ ${artAttr}
 <div class="prose">${render(p.body)}</div>
 <nav class="post-foot" aria-label="more writing"><div>${newer ? `newer<a href="${rel}posts/${newer.slug}/">${esc(newer.title)}</a>` : ""}</div><div>${older ? `older<a href="${rel}posts/${older.slug}/">${esc(older.title)}</a>` : ""}</div></nav>
 </article></main>${foot(rel)}</div>`;
-  await emit(`posts/${p.slug}/index.html`, page({ title: `${p.title} · ${site.name}`, desc: p.summary || site.about, rel, theme: "paper", art: true, body, head: `<link rel="stylesheet" href="${rel}assets/katex/katex.min.css">\n` }));
+  await emit(`posts/${p.slug}/index.html`, page({ title: `${p.title} · ${site.name}`, desc: p.summary || "", rel, theme: "paper", art: true, body, head: `<link rel="stylesheet" href="${rel}assets/katex/katex.min.css">\n` }));
 }
 
 // ---- tags ----
@@ -160,7 +159,7 @@ for (const t of tags) {
   const rel = "../../";
   await emit(
     `tags/${slugify(t)}/index.html`,
-    page({ title: `${t} · ${site.name}`, desc: site.about, rel, theme: "paper", body: `<div class="shell"><div class="topbar">${back(rel + "writing/", "writing")}</div><main id="main"><h1 class="hand-title">${esc(t)}</h1><p class="page-sub">${posts.filter((p) => p.tags.includes(t)).length} piece(s)</p>${cardList(posts.filter((p) => p.tags.includes(t)), rel)}</main>${foot(rel)}</div>` })
+    page({ title: `${t} · ${site.name}`, desc: "", rel, theme: "paper", body: `<div class="shell"><div class="topbar">${back(rel + "writing/", "writing")}</div><main id="main"><h1 class="hand-title">${esc(t)}</h1>${cardList(posts.filter((p) => p.tags.includes(t)), rel)}</main>${foot(rel)}</div>` })
   );
 }
 
@@ -169,10 +168,10 @@ await emit(
   "art/index.html",
   page({
     title: `art · ${site.name}`,
-    desc: "paintings kept from the daily rotation",
+    desc: "",
     rel: "../",
     art: true,
-    body: `<div class="shell"><div class="topbar">${back("../", "home")}</div><main id="main"><h1 class="home-title" style="margin-bottom:6px">bookmarked art</h1><p class="page-sub">kept in this browser. a new painting hangs on the home page each day.</p><div class="art-grid" data-bookmark-grid></div></main></div>`,
+    body: `<div class="shell"><div class="topbar">${back("../", "home")}</div><main id="main"><h1 class="home-title" style="margin-bottom:6px">bookmarked art</h1><div class="art-grid" data-bookmark-grid></div></main></div>`,
   })
 );
 
@@ -188,7 +187,7 @@ ${posts.map((p) => `<entry><title>${esc(p.title)}</title><link href="${esc(site.
 );
 await emit("robots.txt", "User-agent: *\nDisallow: /mysite/studio/\nDisallow: /studio/\n");
 await emit(".nojekyll", "");
-await emit("404.html", page({ title: `lost · ${site.name}`, desc: "", rel: site.base, theme: "paper", body: `<div class="shell"><main id="main" class="empty"><h2>nothing hangs here</h2><p><a href="${site.base}">back home</a></p></main></div>` }));
+await emit("404.html", page({ title: `lost · ${site.name}`, desc: "", rel: site.base, theme: "paper", body: `<div class="shell"><div class="topbar">${back(site.base, "home")}</div></div>` }));
 
 // ---- studio: copied as-is, plus browser builds of the same render deps ----
 await cp(join(root, "studio"), join(out, "studio"), { recursive: true });

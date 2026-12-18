@@ -22,13 +22,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: restore cached paintings
-        uses: actions/cache@v4
-        with:
-          path: .art-cache
-          key: art-${{ hashFiles('site/artworks.json') }}
-          restore-keys: art-
-      - run: node scripts/fetch-art.mjs
       - run: npm run build
       - name: publish dist to gh-pages
         run: |

@@ -1,4 +1,4 @@
-import { pickArtwork, artUrl, washFor, INK_MARK, credit } from "./art-core.js";
+import { pickArtwork, artUrl, washFor, INK_MARK } from "./art-core.js";
 import { ARTWORKS, FILES } from "./art-data.js";
 import { icons } from "./icons.js";
 
@@ -28,8 +28,7 @@ function openLightbox(a) {
   dialog.className = "lightbox";
   dialog.setAttribute("aria-label", `${a.title} by ${a.artist}`);
   dialog.innerHTML = `<button class="lightbox-close" aria-label="close">${icons.close}</button>
-<img src="${artUrl(a, FILES, base, 2400)}" alt="${esc(a.title)} by ${esc(a.artist)}">
-<div class="lightbox-caption"><div class="art-title">${esc(a.title)}</div><div class="art-meta">${esc(credit(a))}</div></div>
+<img src="${artUrl(a, FILES, base)}" alt="${esc(a.title)} by ${esc(a.artist)}">
 <div class="lightbox-row"></div>`;
   dialog.querySelector(".lightbox-row").append(bookmarkToggle(a));
   dialog.querySelector(".lightbox-close").onclick = () => dialog.close();
@@ -51,7 +50,7 @@ function mount(el) {
   img.alt = alt;
   img.decoding = "async";
   if (variant !== "hero") img.loading = "lazy";
-  img.src = artUrl(a, FILES, base, variant === "raw" ? 800 : 1600);
+  img.src = artUrl(a, FILES, base);
   img.onerror = () => {
     const fb = document.createElement("div");
     fb.className = "art-fallback";
@@ -68,10 +67,6 @@ function mount(el) {
   const scrim = Object.assign(document.createElement("div"), { className: "art-scrim" });
   el.append(tap, scrim);
   if (variant === "panel") el.append(bookmarkToggle(a));
-  const cr = document.createElement("div");
-  cr.className = "art-credit";
-  cr.innerHTML = `<div class="art-title">${esc(a.title)}</div><div class="art-meta">${esc(credit(a))}</div>`;
-  (el.dataset.creditTarget ? document.querySelector(el.dataset.creditTarget) : el).append(cr);
 }
 
 document.querySelectorAll("[data-art]").forEach(mount);
@@ -79,7 +74,7 @@ document.querySelectorAll("[data-art]").forEach(mount);
 const grid = document.querySelector("[data-bookmark-grid]");
 if (grid) {
   const ids = [...marks()].filter((id) => byId[id]);
-  if (!ids.length) grid.outerHTML = `<div class="empty"><h2>no art kept yet</h2><p>open any painting and tick bookmark.</p></div>`;
+  if (!ids.length) grid.remove();
   else for (const id of ids) {
     const d = document.createElement("div");
     d.className = "art";

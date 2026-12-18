@@ -34,7 +34,7 @@ for (const a of ARTWORKS) {
   const have = ["jpg", "png", "webp", "gif"].find((e) => existsSync(join(outDir, `${a.id}.${e}`)));
   if (have) { manifest[a.id] = `${a.id}.${have}`; kept++; continue; }
   try {
-    const res = await get(commonsUrl(a, 1600));
+    const res = await get(commonsUrl(a));
     const ext = EXT[res.headers.get("content-type")?.split(";")[0]] ?? "jpg";
     writeFileSync(join(outDir, `${a.id}.${ext}`), Buffer.from(await res.arrayBuffer()));
     manifest[a.id] = `${a.id}.${ext}`;

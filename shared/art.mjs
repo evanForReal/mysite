@@ -11,13 +11,13 @@ export function pickArtwork(list, seed, categories) {
   return l[hashString(seed) % l.length];
 }
 
-export function commonsUrl(a, width = 1400) {
-  return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(a.commonsFile.replace(/ /g, "_"))}?width=${width}`;
+// original file, full resolution
+export function commonsUrl(a) {
+  return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(a.commonsFile.replace(/ /g, "_"))}`;
 }
 
-// prefer the build-cached copy; fall back to live commons
-export function artUrl(a, files, base, width = 1400) {
-  return files[a.id] ? `${base}artworks/${files[a.id]}` : commonsUrl(a, width);
+export function artUrl(a, files, base) {
+  return files[a.id] ? `${base}artworks/${files[a.id]}` : commonsUrl(a);
 }
 
 export const WASHES = [

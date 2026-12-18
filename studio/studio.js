@@ -14,7 +14,7 @@ const splitTags = (s) => [...new Set(String(s).split(",").map((t) => t.trim().to
 // ---------- state ----------
 const KEY = "studio-v1";
 const blank = () => {
-  const ws = { id: uid(), name: "first post", created: Date.now() };
+  const ws = { id: uid(), name: "workspace", created: Date.now() };
   return { v: 1, current: ws.id, workspaces: [ws], notes: [], drafts: [], comments: [], settings: { author: "me", repo: "evanForReal/mysite", branch: "main", token: "" } };
 };
 let S;
@@ -116,7 +116,7 @@ $("wsSwitch").onclick = () => {
   const list = S.workspaces
     .map((w) => `<button class="ws-item" data-id="${w.id}" aria-current="${w.id === S.current}">${icons.folder}<span class="user-text">${esc(w.name)}</span><small>${S.notes.filter((n) => n.workspaceId === w.id).length} notes</small></button>`)
     .join("");
-  openSheet("workspaces", `${list}<label>new workspace<input class="field" id="wsNew" placeholder="name"></label><div class="sheet-row"><button class="pill" id="wsRename">rename current</button><button class="primary-btn" id="wsCreate">create</button></div>`, (b) => {
+  openSheet("workspaces", `${list}<label>new<input class="field" id="wsNew"></label><div class="sheet-row"><button class="pill" id="wsRename">rename</button><button class="primary-btn" id="wsCreate">create</button></div>`, (b) => {
     b.querySelectorAll(".ws-item").forEach((el) => (el.onclick = () => { S.current = el.dataset.id; save(); closeSheet(); renderAll(); }));
     b.querySelector("#wsCreate").onclick = () => {
       const name = b.querySelector("#wsNew").value.trim(); if (!name) return b.querySelector("#wsNew").focus();
@@ -134,7 +134,7 @@ function noteCard(n, { library = false } = {}) {
   const li = document.createElement("li");
   li.className = "note" + (library ? " lib-item" : "");
   const wsName = S.workspaces.find((w) => w.id === n.workspaceId)?.name;
-  li.innerHTML = `<div class="note-head">${n.kind === "voice" ? icons.mic : icons.doc}<button class="note-label user-text">${esc(n.label || "untitled note")}</button><span class="note-time">${fmtTime(n.created)}${n.duration ? " · " + fmtSec(n.duration) : ""}</span></div>
+  li.innerHTML = `<div class="note-head">${n.kind === "voice" ? icons.mic : icons.doc}<button class="note-label user-text">${esc(n.label || "")}</button><span class="note-time">${fmtTime(n.created)}${n.duration ? " · " + fmtSec(n.duration) : ""}</span></div>
 ${library ? `<div class="lib-snip user-text">${esc(n.transcript || "")}</div>` : ""}
 <ul class="bullets">${(library ? [] : n.bullets).map((b, i) => `<li class="bullet" draggable="true" data-i="${i}">${icons.grip}<span class="bullet-text user-text">${esc(b)}</span><button class="send" aria-label="insert into draft" title="insert into draft">${icons.arrow}</button></li>`).join("")}</ul>
 ${n.tags.length || library ? `<div class="chips">${library && wsName ? `<span class="chip ws-chip">${esc(wsName)}</span>` : ""}${n.tags.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}`;
@@ -150,20 +150,20 @@ ${n.tags.length || library ? `<div class="chips">${library && wsName ? `<span cl
 function renderNotes() {
   const list = $("noteList");
   const notes = S.notes.filter((n) => n.workspaceId === ws().id).sort((a, b) => b.created - a.created);
-  list.innerHTML = notes.length ? "" : `<li class="empty-mini"><b>quiet so far</b>record a thought. it lands here as short bullets.</li>`;
+  list.innerHTML = notes.length ? "" : "";
   notes.forEach((n) => list.append(noteCard(n)));
 }
 
 function noteDetail(n) {
   openSheet(
     n.kind === "voice" ? "voice note" : "note",
-    `<label>label<input class="field" id="nLabel" value="${esc(n.label)}" placeholder="a few words"></label>
+    `<label>label<input class="field" id="nLabel" value="${esc(n.label)}"></label>
 ${n.kind === "voice" ? `<audio class="note-detail-audio" id="nAudio" controls preload="none"></audio>
-<div class="sheet-row left"><button class="pill" id="nMark">${icons.comment} mark this moment</button></div><ul class="marks" id="nMarks"></ul>` : ""}
-<label>executive bullets, one per line<textarea class="field" id="nBullets" style="min-height:90px">${esc(n.bullets.join("\n"))}</textarea></label>
-<div class="sheet-row left"><button class="text-btn" id="nSuggest">suggest from transcript</button></div>
+<div class="sheet-row left"><button class="pill" id="nMark">${icons.comment} mark</button></div><ul class="marks" id="nMarks"></ul>` : ""}
+<label>bullets<textarea class="field" id="nBullets" style="min-height:90px">${esc(n.bullets.join("\n"))}</textarea></label>
+<div class="sheet-row left"><button class="text-btn" id="nSuggest">suggest</button></div>
 <label>${n.kind === "voice" ? "transcript" : "text"}<textarea class="field" id="nText">${esc(n.transcript)}</textarea></label>
-<label>tags<input class="field" id="nTags" value="${esc(n.tags.join(", "))}" placeholder="comma separated"></label>
+<label>tags<input class="field" id="nTags" value="${esc(n.tags.join(", "))}"></label>
 <label>workspace<select class="field" id="nWs">${S.workspaces.map((w) => `<option value="${w.id}"${w.id === n.workspaceId ? " selected" : ""}>${esc(w.name)}</option>`).join("")}</select></label>
 <div class="sheet-row"><button class="pill" id="nDelete">${icons.trash} delete</button><button class="primary-btn" id="nDone">done</button></div>`,
     (b) => {
@@ -177,7 +177,7 @@ ${n.kind === "voice" ? `<audio class="note-detail-audio" id="nAudio" controls pr
       drawMarks();
       b.querySelector("#nMark")?.addEventListener("click", () => {
         const t = audio.currentTime || 0;
-        const text = prompt(`note at ${fmtSec(t)}`);
+        const text = prompt(fmtSec(t));
         if (text?.trim()) { (n.marks ||= []).push({ id: uid(), t, text: text.trim(), author: S.settings.author, created: Date.now() }); save(); drawMarks(); }
       });
       b.querySelector("#nSuggest").onclick = () => { b.querySelector("#nBullets").value = suggestBullets(b.querySelector("#nText").value).join("\n"); };
@@ -239,7 +239,7 @@ async function startRec() {
 function paintLive() {
   if (!rec) return;
   const secs = (Date.now() - rec.start) / 1000;
-  $("recLive").innerHTML = `<span class="t">recording ${fmtSec(secs)}</span><span class="user-text">${esc((rec.finalText + rec.interim).slice(-180) || (SR ? "listening…" : "no live transcription in this browser. type it after."))}</span>`;
+  $("recLive").innerHTML = `<span class="t">${fmtSec(secs)}</span><span class="user-text">${esc((rec.finalText + rec.interim).slice(-180) || "")}</span>`;
 }
 async function stopRec() {
   const r = rec; rec = null; r.live = false;
@@ -255,7 +255,7 @@ async function stopRec() {
   await putAudio(audioId, blob);
   const n = {
     id: uid(), workspaceId: ws().id, kind: "voice",
-    label: transcript ? clip(transcript, 5).replace(/…$/, "") : `voice note ${fmtTime(Date.now())}`,
+    label: transcript ? clip(transcript, 5).replace(/…$/, "") : "",
     transcript, bullets: suggestBullets(transcript), tags: [], marks: [],
     audioId, duration: (Date.now() - r.start) / 1000, author: S.settings.author, created: Date.now(),
   };
@@ -291,12 +291,12 @@ function syncDraft() {
 function renderDraft() {
   const d = draft();
   $("dTitle").value = d.title; $("dKind").value = d.kind; $("dSummary").value = d.summary; $("dTags").value = d.tags.join(", "); body.value = d.body;
-  body.placeholder = d.kind === "script" ? "write it to be said aloud. short lines. [pause] cues welcome." : "start here. markdown, $math$, footnotes[^1].";
+  
 }
 function setView(read) {
   $("tabWrite").setAttribute("aria-selected", !read); $("tabRead").setAttribute("aria-selected", read);
   body.hidden = read; $("dPreview").hidden = !read;
-  if (read) $("dPreviewInner").innerHTML = (draft().title ? `<h1 style="font-size:1.6em;margin:0 0 .6em">${esc(draft().title)}</h1>` : "") + render(body.value || "*nothing yet.*");
+  if (read) $("dPreviewInner").innerHTML = (draft().title ? `<h1 style="font-size:1.6em;margin:0 0 .6em">${esc(draft().title)}</h1>` : "") + render(body.value);
 }
 $("tabWrite").onclick = () => setView(false);
 $("tabRead").onclick = () => setView(true);
@@ -305,7 +305,7 @@ $("tabRead").onclick = () => setView(true);
 function renderComments() {
   const list = $("commentList");
   const cs = S.comments.filter((c) => c.draftId === draft().id).sort((a, b) => a.resolved - b.resolved || a.at - b.at);
-  list.innerHTML = cs.length ? "" : `<li class="empty-mini"><b>clean margins</b>select text in the draft, then comment on selection.</li>`;
+  list.innerHTML = cs.length ? "" : "";
   for (const c of cs) {
     const li = document.createElement("li");
     li.className = "comment" + (c.resolved ? " resolved" : "");
@@ -320,7 +320,7 @@ function jumpTo(c) {
   setView(false); showPane("paneDraft");
   const v = body.value; let best = -1, dist = Infinity, i = v.indexOf(c.quote);
   while (i >= 0) { if (Math.abs(i - c.at) < dist) { best = i; dist = Math.abs(i - c.at); } i = v.indexOf(c.quote, i + 1); }
-  if (best < 0) return status("that passage has changed");
+  if (best < 0) return status("passage changed");
   body.focus(); body.setSelectionRange(best, best + c.quote.length);
   const lines = v.slice(0, best).split("\n").length;
   body.scrollTop = Math.max(0, (lines - 3) * parseFloat(getComputedStyle(body).lineHeight));
@@ -329,9 +329,9 @@ $("commentBtn").onmousedown = (e) => e.preventDefault(); // keep the textarea se
 $("commentBtn").onclick = () => {
   if (!body.hidden && document.activeElement !== body && caret) body.setSelectionRange(...caret);
   const [s, e] = [body.selectionStart, body.selectionEnd];
-  if (body.hidden || s === e) return status("select some text first");
+  if (body.hidden || s === e) return status("no selection");
   const quote = body.value.slice(s, e).slice(0, 280);
-  openSheet("comment", `<div class="banner user-text">“${esc(quote)}”</div><label>comment<textarea class="field" id="cText" placeholder="what should change, or why"></textarea></label><div class="sheet-row"><button class="primary-btn" id="cSave">add</button></div>`, (b) => {
+  openSheet("comment", `<div class="banner user-text">“${esc(quote)}”</div><label>comment<textarea class="field" id="cText"></textarea></label><div class="sheet-row"><button class="primary-btn" id="cSave">add</button></div>`, (b) => {
     b.querySelector("#cSave").onclick = () => {
       const text = b.querySelector("#cText").value.trim(); if (!text) return;
       S.comments.push({ id: uid(), draftId: draft().id, quote, at: s, text, author: S.settings.author, created: Date.now(), resolved: false });
@@ -344,14 +344,14 @@ $("commentBtn").onclick = () => {
 $("libBtn").onclick = () => {
   const tags = [...new Set(S.notes.flatMap((n) => n.tags))].sort();
   const sel = new Set(); let wsSel = "";
-  openSheet("library", `<div class="lib-search">${icons.search}<input id="lQ" type="search" placeholder="search labels, transcripts, bullets" aria-label="search"></div>
+  openSheet("library", `<div class="lib-search">${icons.search}<input id="lQ" type="search" aria-label="search"></div>
 <div class="chips" id="lWs"><button class="chip" aria-pressed="true" data-ws="">all workspaces</button>${S.workspaces.map((w) => `<button class="chip" aria-pressed="false" data-ws="${w.id}">${esc(w.name)}</button>`).join("")}</div>
 ${tags.length ? `<div class="chips" id="lTags">${tags.map((t) => `<button class="chip" aria-pressed="false" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}
 <ul class="lib-list" id="lList"></ul>`, (b) => {
     const draw = () => {
       const q = b.querySelector("#lQ").value.toLowerCase();
       const ns = S.notes.filter((n) => (!wsSel || n.workspaceId === wsSel) && [...sel].every((t) => n.tags.includes(t)) && (!q || [n.label, n.transcript, ...n.bullets].join(" ").toLowerCase().includes(q))).sort((a, c) => c.created - a.created);
-      const ul = b.querySelector("#lList"); ul.innerHTML = ns.length ? "" : `<li class="empty-mini">no notes match.</li>`;
+      const ul = b.querySelector("#lList"); ul.innerHTML = ns.length ? "" : "";
       ns.forEach((n) => ul.append(noteCard(n, { library: true })));
     };
     b.querySelector("#lQ").oninput = draw;
@@ -364,12 +364,11 @@ ${tags.length ? `<div class="chips" id="lTags">${tags.map((t) => `<button class=
 // ---------- settings, backup ----------
 $("setBtn").onclick = () => {
   const s = S.settings;
-  openSheet("settings", `<label>your name on notes and comments<input class="field" id="sAuthor" value="${esc(s.author)}"></label>
-<label>publish to repository<input class="field" id="sRepo" value="${esc(s.repo)}"></label>
+  openSheet("settings", `<label>name<input class="field" id="sAuthor" value="${esc(s.author)}"></label>
+<label>repository<input class="field" id="sRepo" value="${esc(s.repo)}"></label>
 <label>branch<input class="field" id="sBranch" value="${esc(s.branch)}"></label>
-<label>github token (fine-grained, contents read/write on that repo only)<input class="field" id="sToken" type="password" value="${esc(s.token)}" autocomplete="off"></label>
-<div class="banner">the token stays in this browser's storage and is sent only to api.github.com. everything else here (notes, audio, drafts) never leaves this device unless you publish or export.</div>
-<div class="sheet-row left"><button class="pill" id="sExport">${icons.download} back up everything</button><label class="pill" style="flex-direction:row">${icons.upload} restore<input type="file" id="sImport" accept="application/json" hidden></label></div>`, (b) => {
+<label>token<input class="field" id="sToken" type="password" value="${esc(s.token)}" autocomplete="off"></label>
+<div class="sheet-row left"><button class="pill" id="sExport">${icons.download} backup</button><label class="pill" style="flex-direction:row">${icons.upload} restore<input type="file" id="sImport" accept="application/json" hidden></label></div>`, (b) => {
     b.querySelector("#sExport").onclick = async () => {
       const audio = {};
       for (const n of S.notes) if (n.audioId) { const bl = await getAudio(n.audioId); if (bl) audio[n.audioId] = { type: bl.type, data: await blobToB64(bl) }; }
@@ -404,8 +403,8 @@ $("exportBtn").onclick = () => { const d = draft(); download(`${slugify(d.title)
 const utf8b64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 $("publishBtn").onclick = async () => {
   const d = draft(), s = S.settings;
-  if (!d.title.trim() || !d.body.trim()) return status("needs a title and a body");
-  if (!s.token || !s.repo) { status("add a github token first"); return $("setBtn").click(); }
+  if (!d.title.trim() || !d.body.trim()) return status("needs title and body");
+  if (!s.token || !s.repo) { status("no token"); return $("setBtn").click(); }
   d.publishedDate ||= today();
   const path = d.publishedPath || `posts/${d.publishedDate}-${slugify(d.title)}.md`;
   const api = `https://api.github.com/repos/${s.repo}/contents/${path}`;
@@ -417,7 +416,7 @@ $("publishBtn").onclick = async () => {
     const res = await fetch(api, { method: "PUT", headers: h, body: JSON.stringify({ message: `${sha ? "update" : "publish"}: ${d.title}`, content: utf8b64(markdown(d)), branch: s.branch, sha }) });
     if (!res.ok) throw new Error((await res.json()).message || res.status);
     d.publishedPath = path; save();
-    status("published. live in about a minute");
+    status("published");
   } catch (e) {
     status(`publish failed: ${String(e.message).toLowerCase()}`);
   } finally { $("publishBtn").disabled = false; }
