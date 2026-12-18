@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#15120f">
+<title>studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="studio.css">
+<script type="importmap">
+{ "imports": {
+  "marked": "./vendor/marked.js",
+  "marked-footnote": "./vendor/marked-footnote.js",
+  "marked-katex-extension": "./vendor/marked-katex-extension.js",
+  "katex": "./vendor/katex.js"
+} }
+</script>
+<script type="module" src="studio.js"></script>
+</head>
+<body>
+<div class="studio" id="app">
+  <header class="st-top">
+    <a class="back-btn" href="../">‹ site</a>
+    <button class="ws-switch" id="wsSwitch" aria-haspopup="dialog"><span id="wsName">workspace</span><span class="ws-caret" aria-hidden="true">▾</span></button>
+    <button class="icon-btn" id="libBtn" aria-label="library"></button>
+    <button class="icon-btn" id="setBtn" aria-label="settings"></button>
+  </header>
+
+  <section class="pane pane-notes" id="paneNotes" aria-label="voice notes">
+    <div class="pane-head"><h2 class="pane-title">notes</h2><span class="pane-hint">drag a bullet into the draft</span></div>
+    <div class="recorder">
+      <button class="rec-orb" id="recBtn" aria-label="record a voice note"></button>
+      <div class="rec-live" id="recLive" aria-live="polite"></div>
+    </div>
+    <button class="text-btn" id="textNoteBtn">or type a note</button>
+    <ul class="note-list" id="noteList"></ul>
+  </section>
+
+  <section class="pane pane-draft" id="paneDraft" aria-label="draft">
+    <input class="draft-title" id="dTitle" placeholder="untitled" aria-label="title">
+    <div class="draft-meta">
+      <select id="dKind" aria-label="kind"><option value="post">post</option><option value="script">script</option><option value="note">working note</option></select>
+      <input id="dTags" placeholder="tags, comma separated" aria-label="tags">
+    </div>
+    <input class="draft-summary" id="dSummary" placeholder="one-line summary" aria-label="summary">
+    <div class="seg" role="tablist" aria-label="view">
+      <button role="tab" id="tabWrite" aria-selected="true">write</button>
+      <button role="tab" id="tabRead" aria-selected="false">read</button>
+    </div>
+    <textarea class="draft-body keep-case" id="dBody" spellcheck="true" placeholder="start here. markdown, $math$, footnotes[^1]." aria-label="body"></textarea>
+    <div class="paper draft-preview" id="dPreview" hidden><div class="prose" id="dPreviewInner"></div></div>
+    <div class="draft-bar">
+      <button class="pill" id="commentBtn">comment on selection</button>
+      <span class="draft-status" id="dStatus" aria-live="polite"></span>
+    </div>
+    <div class="draft-actions">
+      <button class="pill" id="exportBtn">export .md</button>
+      <button class="primary-btn" id="publishBtn">publish</button>
+    </div>
+  </section>
+
+  <section class="pane pane-comments" id="paneComments" aria-label="comments">
+    <div class="pane-head"><h2 class="pane-title">margins</h2><span class="pane-hint">comments on the draft</span></div>
+    <ul class="comment-list" id="commentList"></ul>
+  </section>
+
+  <nav class="st-nav" aria-label="studio">
+    <button data-pane="paneNotes">notes</button>
+    <button data-pane="paneDraft" aria-current="page">draft</button>
+    <button data-pane="paneComments">margins</button>
+  </nav>
+</div>
+<div class="sheet-overlay" id="sheetOverlay" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sheet-handle-area" id="sheetHandle"><div class="sheet-handle"></div></div><div class="sheet-header"><h2 class="sheet-title" id="sheetTitle"></h2><button class="icon-btn subtle" id="sheetClose" aria-label="close"></button></div><div class="sheet-body" id="sheetBody"></div></div></div>
+</body>
+</html>

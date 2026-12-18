@@ -1,0 +1,15 @@
+{
+  "name": "mysite",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node site/build.mjs",
+    "dev": "node site/build.mjs && npx --yes http-server dist -p 8080 -c-1"
+  },
+  "dependencies": {
+    "katex": "^0.16.11",
+    "marked": "^15.0.0",
+    "marked-footnote": "^1.2.4",
+    "marked-katex-extension": "^5.1.4"
+  }
+}
